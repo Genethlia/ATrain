@@ -2,49 +2,49 @@
 #include <algorithm>
 #include <cwctype>
 
-void WindowManager::FocusWindowByTitle(const std::string &windowTitle)
+bool WindowManager::FocusWindowByTitle(const std::string &windowTitle)
 {
     HWND hwnd = GetWindowHandleByTitle(windowTitle);
-    if (hwnd)
-    {
-        SetForegroundWindow(hwnd);
-    }
+    if (!hwnd)
+        return false;
+
+    return SetForegroundWindow(hwnd) != 0;
 }
 
-void WindowManager::MinimizeWindowByTitle(const std::string &windowTitle)
+bool WindowManager::MinimizeWindowByTitle(const std::string &windowTitle)
 {
     HWND hwnd = GetWindowHandleByTitle(windowTitle);
-    if (hwnd)
-    {
-        ShowWindow(hwnd, SW_MINIMIZE);
-    }
+    if (!hwnd)
+        return false;
+
+    return ShowWindow(hwnd, SW_MINIMIZE) != 0;
 }
 
-void WindowManager::MaximizeWindowByTitle(const std::string &windowTitle)
+bool WindowManager::MaximizeWindowByTitle(const std::string &windowTitle)
 {
     HWND hwnd = GetWindowHandleByTitle(windowTitle);
-    if (hwnd)
-    {
-        ShowWindow(hwnd, SW_MAXIMIZE);
-    }
+    if (!hwnd)
+        return false;
+
+    return ShowWindow(hwnd, SW_MAXIMIZE) != 0;
 }
 
-void WindowManager::RestoreWindowByTitle(const std::string &windowTitle)
+bool WindowManager::RestoreWindowByTitle(const std::string &windowTitle)
 {
     HWND hwnd = GetWindowHandleByTitle(windowTitle);
-    if (hwnd)
-    {
-        ShowWindow(hwnd, SW_RESTORE);
-    }
+    if (!hwnd)
+        return false;
+
+    return ShowWindow(hwnd, SW_RESTORE) != 0;
 }
 
-void WindowManager::CloseWindowByTitle(const std::string &windowTitle)
+bool WindowManager::CloseWindowByTitle(const std::string &windowTitle)
 {
     HWND hwnd = GetWindowHandleByTitle(windowTitle);
-    if (hwnd)
-    {
-        PostMessage(hwnd, WM_CLOSE, 0, 0);
-    }
+    if (!hwnd)
+        return false;
+
+    return PostMessage(hwnd, WM_CLOSE, 0, 0) != 0;
 }
 
 BOOL CALLBACK WindowManager::FindCallback(HWND hwnd, LPARAM lParam)

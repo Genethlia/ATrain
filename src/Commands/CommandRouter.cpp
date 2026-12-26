@@ -45,27 +45,20 @@ bool CommandRouter::ExecuteCommand(const Command &command)
     switch (command.type)
     {
     case CommandType::Open:
-        launcher.OpenApplication(command.argument);
-        break;
+        return launcher.OpenApplication(command.argument);
     case CommandType::Close:
-        windowManager.CloseWindowByTitle(command.argument);
-        break;
+        return windowManager.CloseWindowByTitle(command.argument);
     case CommandType::Focus:
-        windowManager.FocusWindowByTitle(command.argument);
-        break;
+        return windowManager.FocusWindowByTitle(command.argument);
     case CommandType::Minimize:
-        windowManager.MinimizeWindowByTitle(command.argument);
-        break;
+        return windowManager.MinimizeWindowByTitle(command.argument);
     case CommandType::Maximize:
-        windowManager.MaximizeWindowByTitle(command.argument);
-        break;
+        return windowManager.MaximizeWindowByTitle(command.argument);
     case CommandType::Restore:
-        windowManager.RestoreWindowByTitle(command.argument);
-        break;
+        return windowManager.RestoreWindowByTitle(command.argument);
     default:
         return false;
     }
-    return true;
 }
 
 Command::Command(CommandType type, std::string arguement)
