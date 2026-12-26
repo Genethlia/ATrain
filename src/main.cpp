@@ -7,6 +7,7 @@
 #include "Server/WebServer.h"
 #include "System/ApplicationLauncher.h"
 #include "System/WindowManager.h"
+#include "System/ApplicationDiscovery.h"
 #include "Commands/CommandRouter.h"
 
 #include <iostream>

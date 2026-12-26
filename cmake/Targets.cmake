@@ -24,6 +24,7 @@ target_link_libraries(atrain_ollama
 add_executable(ATrain
     src/main.cpp
     src/Server/WebServer.cpp
+    src/System/ApplicationDiscovery.cpp
     src/System/ApplicationLauncher.cpp
     src/Commands/CommandRouter.cpp
     src/System/WindowManager.cpp

@@ -1,7 +1,10 @@
 #include "ApplicationDiscovery.h"
+#include <cstdlib>
+#include <cctype>
 #include <algorithm>
+#include <iostream>
 
-std::unordered_map<std::string, std::string> ApplicationDiscovery::DiscoverApplications()
+const std::unordered_map<std::string, std::string> &ApplicationDiscovery::DiscoverApplications()
 {
     applications.clear();
 
@@ -10,16 +13,22 @@ std::unordered_map<std::string, std::string> ApplicationDiscovery::DiscoverAppli
 
     if (programData)
     {
-        ScanDirectory(
-            std::filesystem::path(programData) /
-            "Microsoft/Windows/Start Menu/Programs");
+        if (!ScanDirectory(
+                std::filesystem::path(programData) /
+                "Microsoft/Windows/Start Menu/Programs"))
+        {
+            std::cerr << "Failed to scan ProgramData directory." << std::endl;
+        }
     }
 
     if (appData)
     {
-        ScanDirectory(
-            std::filesystem::path(appData) /
-            "Microsoft/Windows/Start Menu/Programs");
+        if (!ScanDirectory(
+                std::filesystem::path(appData) /
+                "Microsoft/Windows/Start Menu/Programs"))
+        {
+            std::cerr << "Failed to scan APPDATA directory." << std::endl;
+        }
     }
 
     return applications;
