@@ -6,6 +6,7 @@
 #include "AI/OllamaProvider.h"
 #include "Server/WebServer.h"
 #include "System/ApplicationLauncher.h"
+#include "System/WindowManager.h"
 #include "Commands/CommandRouter.h"
 
 #include <iostream>
@@ -21,7 +22,9 @@ int main()
 #endif
     Assistant ATrain(std::make_unique<OllamaProvider>("qwen3:4b")); // Initialize the Assistant with the OllamaProvider and the specified model
     ApplicationLauncher launcher;                                   // Create an instance of the ApplicationLauncher class
-    CommandRouter router(launcher);                                 // Create an instance of the CommandRouter class with the ApplicationLauncher
-    WebServer server = WebServer(ATrain, launcher, router);         // Create an instance of the WebServer class with the Assistant, ApplicationLauncher, and CommandRouter
-    server.start();                                                 // Start the assistant
+    WindowManager windowManager;                                    // Create an instance of the WindowManager class
+
+    CommandRouter router(launcher, windowManager);          // Create an instance of the CommandRouter class with the ApplicationLauncher
+    WebServer server = WebServer(ATrain, launcher, router); // Create an instance of the WebServer class with the Assistant, ApplicationLauncher, and CommandRouter
+    server.start();                                         // Start the assistant
 }

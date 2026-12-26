@@ -11,11 +11,11 @@ void WebServer::start()
     auto &cors = app.get_middleware<crow::CORSHandler>();
     cors.global()
         .origin("http://127.0.0.1:5500")
-        .methods(crow::HTTPMethod::POST, crow::HTTPMethod::GET, crow::HTTPMethod::OPTIONS)
+        .methods(crow::HTTPMethod::Post, crow::HTTPMethod::Get, crow::HTTPMethod::Options)
         .headers("Content-Type");
 
     CROW_ROUTE(app, "/chat")
-        .methods(crow::HTTPMethod::POST)([this](const crow::request &req)
+        .methods(crow::HTTPMethod::Post)([this](const crow::request &req)
                                          {
         auto data = crow::json::load(req.body); 
         
@@ -28,8 +28,9 @@ void WebServer::start()
         std::string answer;
         {
             std::lock_guard<std::mutex> lock(assistantMutex);
-            if (router.isCommandAndTurntoLowerCase(message)) {
-                router.executeCommand(message);
+            Command command = router.ParseCommand(message);
+            if (command.type != CommandType::Unknown) {
+                router.ExecuteCommand(command);
                 answer = "Command executed: " + message;
             } else {
                 answer = assistant.GenerateReply(message);
