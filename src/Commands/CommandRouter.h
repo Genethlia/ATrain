@@ -30,7 +30,7 @@ class CommandRouter // The CommandRouter class is responsible for routing comman
 public:
     CommandRouter(ApplicationLauncher &launcher, WindowManager &windowManager); // Constructor that takes a reference to an ApplicationLauncher instance
     Command ParseCommand(const std::string &command);                           // Parses the command string and returns the corresponding CommandType
-    void ExecuteCommand(const Command &command);
+    bool ExecuteCommand(const Command &command);
 
 private:
     ApplicationLauncher &launcher; // Reference to the ApplicationLauncher instance

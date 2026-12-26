@@ -30,7 +30,9 @@ void WebServer::start()
             std::lock_guard<std::mutex> lock(assistantMutex);
             Command command = router.ParseCommand(message);
             if (command.type != CommandType::Unknown) {
-                router.ExecuteCommand(command);
+                if (!router.ExecuteCommand(command)) {
+                    answer= "Failed to execute command";
+                }
                 answer = "Command executed: " + message;
             } else {
                 answer = assistant.GenerateReply(message);

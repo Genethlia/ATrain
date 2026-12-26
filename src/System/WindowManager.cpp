@@ -1,4 +1,6 @@
 #include <System/WindowManager.h>
+#include <algorithm>
+#include <cwctype>
 
 void WindowManager::FocusWindowByTitle(const std::string &windowTitle)
 {
@@ -57,7 +59,12 @@ BOOL CALLBACK WindowManager::FindCallback(HWND hwnd, LPARAM lParam)
     wchar_t windowTitle[256] = {};
     GetWindowTextW(hwnd, windowTitle, 256);
 
-    if (std::wstring(windowTitle).find(search->title) != std::wstring::npos)
+    std::wstring title(windowTitle);
+
+    std::transform(title.begin(), title.end(), title.begin(), [](wchar_t c)
+                   { return std::towlower(c); });
+
+    if (title.find(search->title) != std::wstring::npos)
     {
         search->hwnd = hwnd;
         return FALSE;

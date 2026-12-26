@@ -40,7 +40,7 @@ Command CommandRouter::ParseCommand(const std::string &command)
     return Command();
 }
 
-void CommandRouter::ExecuteCommand(const Command &command)
+bool CommandRouter::ExecuteCommand(const Command &command)
 {
     switch (command.type)
     {
@@ -63,8 +63,9 @@ void CommandRouter::ExecuteCommand(const Command &command)
         windowManager.RestoreWindowByTitle(command.argument);
         break;
     default:
-        break;
+        return false;
     }
+    return true;
 }
 
 Command::Command(CommandType type, std::string arguement)
