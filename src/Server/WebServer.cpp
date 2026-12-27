@@ -45,5 +45,5 @@ void WebServer::start()
         response["answer"] = answer;
         return crow::response(200, response.dump()); });
 
-    app.port(8080).multithreaded().run();
+    app.bindaddr("127.0.0.1").port(8080).multithreaded().run();
 }

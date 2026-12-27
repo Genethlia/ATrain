@@ -4,10 +4,13 @@
 #include <objbase.h>
 #include <shellapi.h>
 
-ApplicationLauncher::ApplicationLauncher(const ApplicationDiscovery &discovery)
-    : discovery(discovery)
+ApplicationLauncher::ApplicationLauncher(ApplicationDiscovery &discovery)
+    : applications(discovery.DiscoverApplications())
 {
-    applicationPaths = const_cast<ApplicationDiscovery &>(discovery).DiscoverApplications();
+    applications.try_emplace("notepad", "notepad.exe");
+    applications.try_emplace("calculator", "calc.exe");
+    applications.try_emplace("paint", "mspaint.exe");
+    applications.try_emplace("settings", "ms-settings:");
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 }
 
@@ -22,8 +25,8 @@ bool ApplicationLauncher::OpenApplication(const std::string &name)
     {
         return false; // Return false if the application name is empty
     }
-    auto it = applicationPaths.find(name);
-    if (it != applicationPaths.end())
+    auto it = applications.find(name);
+    if (it != applications.end())
     {
         SimulateTabKeyPress();
         HINSTANCE hInstance = ShellExecute(nullptr, "open", it->second.c_str(), nullptr, nullptr, SW_SHOWNORMAL);

@@ -5,6 +5,17 @@ function element(tag, value) {
   return node;
 }
 
+function renderMarkdown(text) {
+    const node = document.createElement('div');
+    node.className = 'markdown';
+
+    node.innerHTML = DOMPurify.sanitize(
+        marked.parse(text)
+    );
+
+    return node;
+}
+
 function codeBlock(language, source) {
   const pre = element('pre'), bar = element('div'), copy = element('button','Copy');
   const code = element('code',source);
@@ -51,12 +62,12 @@ export function conversationView(box) {
       const blocks = /^```([^\n`]*)\r?\n([\s\S]*?)^```[ \t]*\r?$/gm;
       let start = 0;
       for (const match of text.matchAll(blocks)) {
-        entry.append(text.slice(start,match.index), codeBlock(match[1].trim(),match[2]));
+        entry.append(renderMarkdown(text.slice(start, match.index)),codeBlock(match[1].trim(), match[2]));
         start = match.index + match[0].length;
       }
-      entry.append(text.slice(start));
+      entry.append(renderMarkdown(text.slice(start)));
     } else {
-      entry.append(text);
+      entry.append(renderMarkdown(text));
     }
     if (restore) {
       const edit = element('button','Edit message');
