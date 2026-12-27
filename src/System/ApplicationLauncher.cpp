@@ -4,8 +4,10 @@
 #include <objbase.h>
 #include <shellapi.h>
 
-ApplicationLauncher::ApplicationLauncher()
+ApplicationLauncher::ApplicationLauncher(const ApplicationDiscovery &discovery)
+    : discovery(discovery)
 {
+    applicationPaths = const_cast<ApplicationDiscovery &>(discovery).DiscoverApplications();
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 }
 

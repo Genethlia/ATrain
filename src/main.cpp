@@ -22,7 +22,8 @@ int main()
     SetConsoleCP(CP_UTF8);       // Set the console input code page to UTF-8
 #endif
     Assistant ATrain(std::make_unique<OllamaProvider>("qwen3:4b")); // Initialize the Assistant with the OllamaProvider and the specified model
-    ApplicationLauncher launcher;                                   // Create an instance of the ApplicationLauncher class
+    ApplicationDiscovery discovery;                                 // Create an instance of the ApplicationDiscovery class
+    ApplicationLauncher launcher(discovery);                        // Create an instance of the ApplicationLauncher class
     WindowManager windowManager;                                    // Create an instance of the WindowManager class
 
     CommandRouter router(launcher, windowManager);          // Create an instance of the CommandRouter class with the ApplicationLauncher
