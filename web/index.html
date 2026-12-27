@@ -1,25 +1,216 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A-TRAIN</title>
+    <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
-    <title>ATrain</title>
+    <script type="module" src="app.js"></script>
   </head>
-  <body>
-    <h1>A.T.R.A.I.N.</h1>
-    <div id="chat-container">
-      <div id="chat-box"></div>
-    </div>
-    <div class="chat-input">
-      <textarea
-        id="messageInput"
-        placeholder="Message ATrain"
-        rows="1"
-        cols="50"
-      ></textarea>
-      <button id="sendButton">Send</button>
-      <script src="app.js"></script>
-    </div>
+  <body data-mode="assistant" data-state="idle">
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="core" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="6" />
+        <path
+          d="M2 10a10 10 0 0 1 8-8m4 0a10 10 0 0 1 8 8m0 4a10 10 0 0 1-8 8m-4 0a10 10 0 0 1-8-8M11 12h2"
+        />
+      </symbol>
+      <symbol id="talk" viewBox="0 0 24 24">
+        <path d="M3 4h18v13H9l-6 4zM7 9h10m-10 4h6" />
+      </symbol>
+      <symbol id="gear" viewBox="0 0 24 24">
+        <path
+          d="m10 2-.7 2.5-2 .9L5 4.2 2.4 8l1.9 1.9v4.2L2.4 16 5 19.8l2.3-1.2 2 .9L10 22h4l.7-2.5 2-.9 2.3 1.2 2.6-3.8-1.9-1.9V9.9L21.6 8 19 4.2l-2.3 1.2-2-.9L14 2z"
+        />
+        <circle cx="12" cy="12" r="3.3" />
+      </symbol>
+      <symbol id="cpu" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="1" />
+        <path
+          d="M9 9h6v6H9zM9 2v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 19v3m6-3v3"
+        />
+      </symbol>
+      <symbol id="gpu" viewBox="0 0 24 24">
+        <path d="M2 4v15m0-13h20v11H2m5 0v2h9v-2" />
+        <circle cx="9" cy="11.5" r="3" />
+        <path d="M16 10h2m-2 3h2" />
+      </symbol>
+      <symbol id="ram" viewBox="0 0 24 24">
+        <path
+          d="M2 6h20v11H2zM6 10v3m4-3v3m4-3v3m4-3v3M5 17v2m4-2v2m6-2v2m4-2v2"
+        />
+      </symbol>
+      <symbol id="net" viewBox="0 0 24 24">
+        <path d="M7 20V4L2 9m5-5 5 5m5-5v16l5-5m-5 5-5-5" />
+      </symbol>
+      <symbol id="activity" viewBox="0 0 24 24">
+        <path d="M1 12h6l3-9 4 18 3-9h6" />
+      </symbol>
+      <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="terminal" viewBox="0 0 24 24">
+        <path d="m3 6 6 6-6 6m9 0h9" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="m5 5 14 14m0-14L5 19" />
+      </symbol>
+      <symbol id="send" viewBox="0 0 24 24">
+        <path d="M4 12h16m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="server" viewBox="0 0 24 24">
+        <path d="M2 4h20v6H2zM2 14h20v6H2zM6 7h1m-1 10h1" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="brand">
+        <img src="mark.svg" alt="" />
+        <svg class="word" viewBox="0 0 155 18" role="img" aria-label="A-TRAIN">
+          <path
+            d="M1 17 10 1h2l9 16M5 11h12M27 9h12M45 2h21M55.5 2v15M74 17V2h15l2 2v5H74m10 0 8 8m8 0 9-16h2l9 16m-16-6h12m12-10v16m10 0V2h1l14 14V1"
+          />
+        </svg>
+        <span id="connection" title="No request sent yet">Unverified</span>
+      </div>
+      <nav aria-label="Workspace">
+        <button id="assistant" aria-pressed="true">
+          <svg><use href="#core" /></svg>Assistant
+        </button>
+        <button id="conversation" aria-pressed="false">
+          <svg><use href="#talk" /></svg>Conversation
+        </button>
+      </nav>
+      <div class="tools">
+        <time id="date"></time><time id="clockTime"></time>
+        <button id="settings" title="Settings" aria-label="Settings">
+          <svg><use href="#gear" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <aside id="left">
+        <h2>
+          <svg><use href="#cpu" /></svg>System<button
+            aria-controls="leftBody"
+            aria-expanded="true"
+            aria-label="Toggle system panel"
+          >
+            <svg><use href="#chev" /></svg>
+          </button>
+        </h2>
+        <div id="leftBody">
+          <div id="meters"></div>
+          <p id="telemetry">Telemetry unavailable</p>
+          <section id="inventory" hidden></section>
+          <section>
+            <h3>Session</h3>
+            <dl>
+              <dt>Duration</dt>
+              <dd id="duration">00:00:00</dd>
+              <dt>Requests</dt>
+              <dd id="count">0</dd>
+              <dt>Last response</dt>
+              <dd id="latency">—</dd>
+            </dl>
+          </section>
+        </div>
+      </aside>
+      <div class="workspace">
+        <div id="stage">
+          <div id="instrument">
+            <canvas id="dial" aria-hidden="true"></canvas>
+            <canvas id="signal" aria-hidden="true"></canvas>
+          </div>
+          <div id="state" role="status">Standing by</div>
+        </div>
+        <div
+          id="chat-box"
+          role="log"
+          aria-label="Conversation"
+          tabindex="0"
+        ></div>
+        <form id="command">
+          <div class="frame">
+            <svg class="prompt"><use href="#terminal" /></svg>
+            <textarea
+              id="messageInput"
+              rows="1"
+              placeholder="Enter a command or ask a question…"
+              aria-label="Message A-TRAIN"
+            ></textarea>
+            <button type="submit" id="sendButton" disabled>
+              <span>Send</span><svg><use href="#send" /></svg>
+            </button>
+          </div>
+          <div class="hints">
+            <span><kbd>Enter</kbd> Send</span
+            ><span><kbd>Shift</kbd> + <kbd>Enter</kbd> New line</span>
+          </div>
+        </form>
+      </div>
+      <aside id="right">
+        <h2>
+          <svg><use href="#activity" /></svg>Activity log<button
+            aria-controls="rightBody"
+            aria-expanded="true"
+            aria-label="Toggle activity panel"
+          >
+            <svg><use href="#chev" /></svg>
+          </button>
+        </h2>
+        <div id="rightBody">
+          <ol id="events" aria-label="Session activity" tabindex="0"></ol>
+          <section class="shortcuts">
+            <h3>Shortcuts</h3>
+            <dl>
+              <dt>Focus input</dt>
+              <dd><kbd>/</kbd></dd>
+              <dt>Switch mode</dt>
+              <dd><kbd>Alt</kbd> <kbd>M</kbd></dd>
+              <dt>Toggle panels</dt>
+              <dd><kbd>Alt</kbd> <kbd>P</kbd></dd>
+            </dl>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <span
+        ><svg><use href="#server" /></svg>ATRAIN CORE</span
+      >
+      <div></div>
+      <span id="zone"
+        ><svg><use href="#clock" /></svg><span></span
+      ></span>
+    </footer>
+    <dialog aria-labelledby="prefs">
+      <form method="dialog">
+        <h2 id="prefs">
+          Settings<button aria-label="Close">
+            <svg><use href="#close" /></svg>
+          </button>
+        </h2>
+        <label>Reduce motion<input type="checkbox" id="reduce" /></label>
+        <label
+          >24-hour clock<input type="checkbox" id="military" checked
+        /></label>
+        <label
+          >Conversation text size<select id="font">
+            <option>15</option>
+            <option selected>17</option>
+            <option>19</option>
+            <option>21</option>
+          </select></label
+        >
+        <p>
+          Changes apply immediately. Messages stay in this tab until you reload
+          or close it.
+        </p>
+        <button class="done">Done</button>
+      </form>
+    </dialog>
   </body>
 </html>
