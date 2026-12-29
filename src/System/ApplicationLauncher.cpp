@@ -3,14 +3,19 @@
 #include <System/SystemLibrary.h>
 #include <objbase.h>
 #include <shellapi.h>
+#include <utility>
+#include <algorithm>
+#include <unordered_map>
 
-ApplicationLauncher::ApplicationLauncher(ApplicationDiscovery &discovery)
-    : applications(discovery.DiscoverApplications())
+ApplicationLauncher::ApplicationLauncher(std::vector<ApplicationInfo> applications)
+    : applications(std::move(applications))
 {
-    applications.try_emplace("notepad", "notepad.exe");
-    applications.try_emplace("calculator", "calc.exe");
-    applications.try_emplace("paint", "mspaint.exe");
-    applications.try_emplace("settings", "ms-settings:");
+    applications.emplace_back(ApplicationInfo{"notepad", "notepad.exe", {}, System::ApplicationType::Executable});
+    applications.emplace_back(ApplicationInfo{"calculator", "calc.exe", {}, System::ApplicationType::Executable});
+    applications.emplace_back(ApplicationInfo{"paint", "mspaint.exe", {}, System::ApplicationType::Executable});
+    applications.emplace_back(ApplicationInfo{"settings", "ms-settings:", {}, System::ApplicationType::Executable});
+    applications.emplace_back(ApplicationInfo{"commandprompt", "cmd.exe", {}, System::ApplicationType::Executable});
+    RegisterAliases();
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 }
 
@@ -25,12 +30,67 @@ bool ApplicationLauncher::OpenApplication(const std::string &name)
     {
         return false; // Return false if the application name is empty
     }
-    auto it = applications.find(name);
-    if (it != applications.end())
+    auto matches = FindApplications(name);
+    if (matches.size() != 1)
+        return false;
+
+    const auto &app = *matches.front();
+
+    SimulateTabKeyPress();
+    HINSTANCE result = ShellExecuteW(nullptr, L"open", app.path.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    return reinterpret_cast<INT_PTR>(result) > 32;
+}
+
+void ApplicationLauncher::RegisterAliases()
+{
+    const std::unordered_map<std::string, std::vector<std::string>>
+        aliases = {
+            {"google chrome", {"chrome", "browser"}},
+            {"visual studio code", {"vscode", "vs code"}},
+            {"calculator", {"calc"}},
+            {"command prompt", {"cmd"}},
+            {"epic games launcher", {"epic"}},
+            {"file explorer", {"explorer"}}};
+
+    for (auto &app : applications)
     {
-        SimulateTabKeyPress();
-        HINSTANCE hInstance = ShellExecute(nullptr, "open", it->second.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-        return reinterpret_cast<INT_PTR>(hInstance) > 32;
+        auto it = aliases.find(app.name);
+
+        if (it != aliases.end())
+            app.aliases = it->second;
     }
-    return false;
+}
+
+std::vector<ApplicationInfo *> ApplicationLauncher::FindApplications(const std::string &query) const
+{
+    if (query.empty())
+    {
+        return {};
+    }
+    std::vector<ApplicationInfo *> results;
+    for (auto &app : applications)
+    {
+        if (app.name == query)
+        {
+            results.push_back(const_cast<ApplicationInfo *>(&app));
+            continue;
+        }
+        else
+        {
+            if (app.name.find(query) != std::string::npos)
+            {
+                results.push_back(const_cast<ApplicationInfo *>(&app));
+                continue;
+            }
+            if (std::find(
+                    app.aliases.begin(),
+                    app.aliases.end(),
+                    query) != app.aliases.end())
+            {
+                results.push_back(const_cast<ApplicationInfo *>(&app));
+            }
+            continue;
+        }
+    }
+    return results;
 }

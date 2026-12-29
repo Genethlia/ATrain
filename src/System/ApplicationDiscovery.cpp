@@ -6,9 +6,9 @@
 #include <windows.h>
 #include <shlobj.h>
 
-const std::unordered_map<std::string, std::string> &ApplicationDiscovery::DiscoverApplications()
+const std::vector<ApplicationInfo> &ApplicationDiscovery::DiscoverApplications()
 {
-    applications.clear();
+    std::vector<ApplicationInfo> applications;
 
     const char *programData = std::getenv("ProgramData");
     const char *appData = std::getenv("APPDATA");
@@ -18,7 +18,8 @@ const std::unordered_map<std::string, std::string> &ApplicationDiscovery::Discov
     {
         if (!ScanDirectory(
                 std::filesystem::path(programData) /
-                "Microsoft/Windows/Start Menu/Programs"))
+                    "Microsoft/Windows/Start Menu/Programs",
+                applications))
         {
             std::cerr << "Failed to scan ProgramData directory." << std::endl;
         }
@@ -28,14 +29,15 @@ const std::unordered_map<std::string, std::string> &ApplicationDiscovery::Discov
     {
         if (!ScanDirectory(
                 std::filesystem::path(appData) /
-                "Microsoft/Windows/Start Menu/Programs"))
+                    "Microsoft/Windows/Start Menu/Programs",
+                applications))
         {
             std::cerr << "Failed to scan APPDATA directory." << std::endl;
         }
     }
     if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Desktop, 0, nullptr, &desktopPath)))
     {
-        if (!ScanDirectory(desktopPath))
+        if (!ScanDirectory(desktopPath, applications))
         {
             std::cerr << "Failed to scan Desktop directory." << std::endl;
         }
@@ -49,7 +51,7 @@ const std::unordered_map<std::string, std::string> &ApplicationDiscovery::Discov
     return applications;
 }
 
-bool ApplicationDiscovery::ScanDirectory(const std::filesystem::path &directory)
+bool ApplicationDiscovery::ScanDirectory(const std::filesystem::path &directory, std::vector<ApplicationInfo> &applications)
 {
     if (!std::filesystem::exists(directory) || !std::filesystem::is_directory(directory))
     {
@@ -65,7 +67,6 @@ bool ApplicationDiscovery::ScanDirectory(const std::filesystem::path &directory)
         if (extension == ".lnk" || extension == ".exe" || extension == ".url")
         {
             std::string appName = entry.path().stem().string();
-            std::string appPath = entry.path().string();
 
             std::transform(appName.begin(), appName.end(), appName.begin(), [](unsigned char c)
                            { return std::tolower(c); });
@@ -73,7 +74,15 @@ bool ApplicationDiscovery::ScanDirectory(const std::filesystem::path &directory)
             if (appName.find("uninstall") != std::string::npos)
                 continue;
 
-            applications[appName] = appPath;
+            System::ApplicationType appType;
+            if (extension == ".lnk")
+                appType = System::ApplicationType::Shortcut;
+            else if (extension == ".exe")
+                appType = System::ApplicationType::Executable;
+            else
+                appType = System::ApplicationType::InternetShortcut;
+
+            applications.push_back({appName, entry.path(), {}, appType});
         }
     }
     return true;

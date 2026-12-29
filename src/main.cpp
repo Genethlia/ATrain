@@ -12,6 +12,7 @@
 
 #include <iostream>
 #include <memory>
+#include <utility>
 #include <string>
 #include <exception>
 
@@ -23,7 +24,8 @@ int main()
 #endif
     Assistant ATrain(std::make_unique<OllamaProvider>("qwen3:4b")); // Initialize the Assistant with the OllamaProvider and the specified model
     ApplicationDiscovery discovery;                                 // Create an instance of the ApplicationDiscovery class
-    ApplicationLauncher launcher(discovery);                        // Create an instance of the ApplicationLauncher class
+    auto applications = discovery.DiscoverApplications();           // Discover applications in the system
+    ApplicationLauncher launcher(std::move(applications));          // Create an instance of the ApplicationLauncher class
     WindowManager windowManager;                                    // Create an instance of the WindowManager class
 
     CommandRouter router(launcher, windowManager);          // Create an instance of the CommandRouter class with the ApplicationLauncher
