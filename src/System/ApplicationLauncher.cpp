@@ -6,16 +6,18 @@
 #include <utility>
 #include <algorithm>
 #include <unordered_map>
+#include <iostream>
 
-ApplicationLauncher::ApplicationLauncher(std::vector<ApplicationInfo> applications)
-    : applications(std::move(applications))
+ApplicationLauncher::ApplicationLauncher(std::vector<ApplicationInfo> apps)
+    : applications(std::move(apps))
 {
     applications.emplace_back(ApplicationInfo{"notepad", "notepad.exe", {}, System::ApplicationType::Executable});
     applications.emplace_back(ApplicationInfo{"calculator", "calc.exe", {}, System::ApplicationType::Executable});
     applications.emplace_back(ApplicationInfo{"paint", "mspaint.exe", {}, System::ApplicationType::Executable});
     applications.emplace_back(ApplicationInfo{"settings", "ms-settings:", {}, System::ApplicationType::Executable});
-    applications.emplace_back(ApplicationInfo{"commandprompt", "cmd.exe", {}, System::ApplicationType::Executable});
+    applications.emplace_back(ApplicationInfo{"command prompt", "cmd.exe", {}, System::ApplicationType::Executable});
     RegisterAliases();
+    DebugPrintApplications();
     CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 }
 
@@ -61,36 +63,55 @@ void ApplicationLauncher::RegisterAliases()
     }
 }
 
-std::vector<ApplicationInfo *> ApplicationLauncher::FindApplications(const std::string &query) const
+std::vector<const ApplicationInfo *> ApplicationLauncher::FindApplications(const std::string &query) const
 {
     if (query.empty())
     {
         return {};
     }
-    std::vector<ApplicationInfo *> results;
-    for (auto &app : applications)
+    std::vector<const ApplicationInfo *> results;
+    for (const auto &app : applications)
     {
         if (app.name == query)
-        {
-            results.push_back(const_cast<ApplicationInfo *>(&app));
-            continue;
-        }
-        else
-        {
-            if (app.name.find(query) != std::string::npos)
-            {
-                results.push_back(const_cast<ApplicationInfo *>(&app));
-                continue;
-            }
-            if (std::find(
-                    app.aliases.begin(),
-                    app.aliases.end(),
-                    query) != app.aliases.end())
-            {
-                results.push_back(const_cast<ApplicationInfo *>(&app));
-            }
-            continue;
-        }
+            results.push_back(&app);
+    }
+
+    if (!results.empty())
+        return results;
+
+    for (const auto &app : applications)
+    {
+
+        if (std::find(
+                app.aliases.begin(),
+                app.aliases.end(),
+                query) != app.aliases.end())
+            results.push_back(&app);
+    }
+
+    if (!results.empty())
+        return results;
+
+    for (const auto &app : applications)
+    {
+        if (app.name.find(query) != std::string::npos)
+            results.push_back(&app);
     }
     return results;
+}
+
+void ApplicationLauncher::DebugPrintApplications() const
+{
+    for (auto &app : applications)
+    {
+        std::cout << "Application Name: " << app.name << std::endl;
+        std::cout << "Application Path: " << app.path << std::endl;
+        std::cout << "Application Type: " << static_cast<int>(app.type) << std::endl;
+        std::cout << "Aliases: ";
+        for (const auto &alias : app.aliases)
+        {
+            std::cout << alias << ", ";
+        }
+        std::cout << std::endl;
+    }
 }

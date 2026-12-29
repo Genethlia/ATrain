@@ -6,7 +6,7 @@
 #include <windows.h>
 #include <shlobj.h>
 
-const std::vector<ApplicationInfo> &ApplicationDiscovery::DiscoverApplications()
+std::vector<ApplicationInfo> ApplicationDiscovery::DiscoverApplications()
 {
     std::vector<ApplicationInfo> applications;
 
@@ -70,6 +70,17 @@ bool ApplicationDiscovery::ScanDirectory(const std::filesystem::path &directory,
 
             std::transform(appName.begin(), appName.end(), appName.begin(), [](unsigned char c)
                            { return std::tolower(c); });
+
+            bool alreadyExists = std::any_of(
+                applications.begin(),
+                applications.end(),
+                [&appName](const ApplicationInfo &app)
+                {
+                    return app.name == appName;
+                });
+
+            if (alreadyExists)
+                continue;
 
             if (appName.find("uninstall") != std::string::npos)
                 continue;
